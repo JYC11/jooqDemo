@@ -100,7 +100,7 @@ tasks {
                     isRecords = true
                     isDaos = true
                 }
-                strategy.name = "org.jooq.codegen.DefaultGeneratorStrategy"
+                strategy.name = "org.jooq.codegen.example.JPrefixGeneratorStrategy"
             }
         }
     }
