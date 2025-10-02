@@ -1,3 +1,5 @@
+import org.jetbrains.kotlin.types.typeUtil.isUnresolvedType
+
 plugins {
     kotlin("jvm") version "1.9.25"
     kotlin("plugin.spring") version "1.9.25"
@@ -92,6 +94,9 @@ tasks {
                     isPojosAsKotlinDataClasses = true
                     isFluentSetters = true
                     isDeprecated = false
+                    isJavaTimeTypes = true
+//                    isRecords = true
+//                    isDaos = true
                 }
                 strategy.name = "org.jooq.codegen.DefaultGeneratorStrategy"
             }
