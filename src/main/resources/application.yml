@@ -10,3 +10,10 @@ spring:
     sql-migration-suffixes: sql
     baseline-on-migrate: true
     baseline-version: 0
+
+logging:
+  level:
+    org:
+      jooq:
+        tools:
+          LoggerListener: DEBUG

@@ -1,3 +1,4 @@
+import org.jetbrains.kotlin.name.StandardClassIds.unsignedTypes
 import org.jetbrains.kotlin.types.typeUtil.isUnresolvedType
 
 plugins {
@@ -52,10 +53,10 @@ dependencies {
     jooqCodegen("org.flywaydb:flyway-core:$flywayVersion")
     jooqCodegen("org.flywaydb:flyway-database-postgresql:$flywayVersion")
 
+    implementation("org.postgresql:postgresql:$postgresVersion")
     implementation("org.flywaydb:flyway-core:$flywayVersion")
     implementation("org.flywaydb:flyway-database-postgresql:$flywayVersion")
 
-    implementation("org.postgresql:postgresql:$postgresVersion")
 
     implementation("org.jetbrains.kotlin:kotlin-reflect")
     testImplementation("org.springframework.boot:spring-boot-starter-test")
@@ -86,6 +87,7 @@ tasks {
                 database.apply {
                     inputSchema = "public"
                     excludes = "flyway_schema_history"
+                    isUnsignedTypes = false
                 }
                 generate.apply {
                     isRoutines = false
@@ -95,8 +97,8 @@ tasks {
                     isFluentSetters = true
                     isDeprecated = false
                     isJavaTimeTypes = true
-//                    isRecords = true
-//                    isDaos = true
+                    isRecords = true
+                    isDaos = true
                 }
                 strategy.name = "org.jooq.codegen.DefaultGeneratorStrategy"
             }
