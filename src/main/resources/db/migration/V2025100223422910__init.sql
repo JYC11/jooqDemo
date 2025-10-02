@@ -14,6 +14,19 @@ SET escape_string_warning = off;
 
 COMMENT ON SCHEMA public IS 'Standard public schema';
 
+DO
+$do$
+BEGIN
+   IF EXISTS (
+      SELECT FROM pg_catalog.pg_roles
+      WHERE  rolname = 'admin') THEN
+
+      RAISE NOTICE 'Role "admin" already exists. Skipping.';
+ELSE
+CREATE ROLE admin;
+END IF;
+END
+$do$;
 
 --
 -- Name: plpgsql; Type: PROCEDURAL LANGUAGE; Schema: -; Owner: postgres

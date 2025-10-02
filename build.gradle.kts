@@ -4,7 +4,7 @@ plugins {
     id("org.springframework.boot") version "3.5.6"
     id("io.spring.dependency-management") version "1.1.7"
     id("org.flywaydb.flyway") version "11.13.2"
-//    id("dev.monosoul.jooq-docker") version "7.0.15"
+    id("dev.monosoul.jooq-docker") version "7.0.15"
 }
 
 group = "org.example"
@@ -46,9 +46,9 @@ dependencies {
     implementation("org.jooq:jooq-kotlin:$jooqVersion")
     implementation("org.jooq:jooq-codegen:$jooqVersion")
 
-//    jooqCodegen("org.postgresql:postgresql:$postgresVersion")
-//    jooqCodegen("org.flywaydb:flyway-core:$flywayVersion")
-//    jooqCodegen("org.flywaydb:flyway-database-postgresql:$flywayVersion")
+    jooqCodegen("org.postgresql:postgresql:$postgresVersion")
+    jooqCodegen("org.flywaydb:flyway-core:$flywayVersion")
+    jooqCodegen("org.flywaydb:flyway-database-postgresql:$flywayVersion")
 
     implementation("org.flywaydb:flyway-core:$flywayVersion")
     implementation("org.flywaydb:flyway-database-postgresql:$flywayVersion")
@@ -75,28 +75,30 @@ tasks.withType<Test> {
     useJUnitPlatform()
 }
 
-//tasks {
-//    generateJooqClasses {
-//        outputDirectory.set(project.layout.projectDirectory.dir("build/generated"))
-//        usingJavaConfig {
-//            withName("org.jooq.codegen.KotlinGenerator")
-//            generatorConfig.apply {
-//                database.apply {
-//                    inputSchema = "public"
-//                    excludes = "spatial_ref_sys|initial_data_log|flyway_schema_history"
-//                }
-//                generate.apply {
-//                    isRoutines = false
-//                    isIndexes = false
-//                    isKeys = false
-//                    isPojosAsKotlinDataClasses = true
-//                }
-//                strategy.name = "org.jooq.codegen.DefaultGeneratorStrategy"
-//            }
-//        }
-//    }
-//}
+tasks {
+    generateJooqClasses {
+        outputDirectory.set(project.layout.projectDirectory.dir("build/generated"))
+        usingJavaConfig {
+            withName("org.jooq.codegen.KotlinGenerator")
+            generatorConfig.apply {
+                database.apply {
+                    inputSchema = "public"
+                    excludes = "flyway_schema_history"
+                }
+                generate.apply {
+                    isRoutines = false
+                    isIndexes = false
+                    isKeys = false
+                    isPojosAsKotlinDataClasses = true
+                    isFluentSetters = true
+                    isDeprecated = false
+                }
+                strategy.name = "org.jooq.codegen.DefaultGeneratorStrategy"
+            }
+        }
+    }
+}
 
-//tasks.named("compileKotlin") {
-//    dependsOn(tasks.named("generateJooqClasses"))
-//}
+tasks.named("compileKotlin") {
+    dependsOn(tasks.named("generateJooqClasses"))
+}

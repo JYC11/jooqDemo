@@ -10,3 +10,4 @@ spring:
     sql-migration-suffixes: sql
     baseline-on-migrate: true
     baseline-version: 0
+    repair: true
