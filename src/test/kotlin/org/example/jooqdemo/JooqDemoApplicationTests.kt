@@ -51,4 +51,13 @@ class JooqDemoApplicationTests {
         assertThat(filmPage.page).isEqualTo(page)
         assertThat(filmPage.pageSize).isEqualTo(pageSize)
     }
+
+    @Test
+    fun `should be able to query films by range`() {
+        val films = filmRepository.findByRangeBetween(100, 110)
+        assertThat(films).isNotEmpty()
+        films.forEach {
+            assertThat(it.length).isBetween(100, 110)
+        }
+    }
 }

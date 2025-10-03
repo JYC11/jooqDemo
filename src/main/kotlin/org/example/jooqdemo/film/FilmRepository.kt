@@ -4,7 +4,9 @@ import org.example.jooqdemo.dto.FilmActorPage
 import org.example.jooqdemo.dto.FilmWithActor
 import org.example.jooqdemo.dto.PagedResponse
 import org.example.jooqdemo.dto.SimpleFilmInfo
+import org.jooq.Configuration
 import org.jooq.DSLContext
+import org.jooq.generated.tables.daos.JFilmDao
 import org.jooq.generated.tables.pojos.JFilm
 import org.jooq.generated.tables.references.ACTOR
 import org.jooq.generated.tables.references.FILM
@@ -15,13 +17,17 @@ import org.springframework.stereotype.Repository
 
 @Repository
 class FilmRepository(
-    private val dslContext: DSLContext
+    private val dslContext: DSLContext,
+    configuration: Configuration
 ) {
+    private val dao = JFilmDao(configuration)
+
     fun findById(id: Int): JFilm? {
-        return dslContext.select(FILM.fields().toList())
-            .from(FILM)
-            .where(FILM.FILM_ID.eq(id))
-            .fetchOneInto(JFilm::class.java)
+        return dao.findById(id)
+    }
+
+    fun findByRangeBetween(start: Short, end: Short): List<JFilm> {
+        return dao.fetchRangeOfLength(start, end)
     }
 
     fun findSimpleFilmInfoById(id: Int): SimpleFilmInfo? {
