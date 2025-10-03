@@ -1,4 +1,4 @@
-package org.example.jooqdemo
+package org.example.jooqdemo.config
 
 import javax.sql.DataSource
 import org.jooq.DSLContext
@@ -14,10 +14,11 @@ class JooqConfig {
     fun dslContext(primaryDataSource: DataSource): DSLContext {
         return DefaultDSLContext(primaryDataSource, SQLDialect.POSTGRES)
     }
+
     @Bean
     fun jooqDefaultConfigurationCustomizer(): DefaultConfigurationCustomizer {
-        return DefaultConfigurationCustomizer {
-            configuration -> configuration.settings().isRenderSchema = false
+        return DefaultConfigurationCustomizer { configuration ->
+            configuration.settings().isRenderSchema = false
         }
     }
 }
