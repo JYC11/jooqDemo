@@ -1,9 +1,9 @@
 package org.example.jooqdemo.film
 
-import org.example.jooqdemo.dto.FilmActorPage
-import org.example.jooqdemo.dto.FilmWithActor
-import org.example.jooqdemo.dto.PagedResponse
-import org.example.jooqdemo.dto.SimpleFilmInfo
+import org.example.jooqdemo.film.dto.FilmActorPage
+import org.example.jooqdemo.film.dto.FilmWithActor
+import org.example.jooqdemo.film.dto.PagedResponse
+import org.example.jooqdemo.film.dto.SimpleFilmInfo
 import org.jooq.Configuration
 import org.jooq.DSLContext
 import org.jooq.generated.tables.daos.JFilmDao

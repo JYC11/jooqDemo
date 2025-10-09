@@ -1,4 +1,4 @@
-package org.example.jooqdemo.dto
+package org.example.jooqdemo.film.dto
 
 data class SimpleFilmInfo(
     val filmId: Int,

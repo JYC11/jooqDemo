@@ -1,6 +1,8 @@
 package org.example.jooqdemo
 
 import org.assertj.core.api.Assertions.assertThat
+import org.example.jooqdemo.actor.ActorRepository
+import org.example.jooqdemo.actor.dto.ActorFilmographySearchOption
 import org.example.jooqdemo.film.FilmRepository
 import org.jooq.DSLContext
 import org.jooq.generated.tables.JActor.Companion.ACTOR
@@ -16,6 +18,9 @@ class JooqDemoApplicationTests {
 
     @Autowired
     private lateinit var filmRepository: FilmRepository
+
+    @Autowired
+    private lateinit var actorRepository: ActorRepository
 
     @Test
     fun `DSLContext should work`() {
@@ -59,5 +64,54 @@ class JooqDemoApplicationTests {
         films.forEach {
             assertThat(it.length).isBetween(100, 110)
         }
+    }
+
+    @Test
+    fun `should be able to query with AND condition`() {
+        val firstName = "ED"
+        val lastName = "CHASE"
+
+        val actors = actorRepository.findByFirstNameAndLastName(firstName, lastName)
+
+        assertThat(actors).hasSize(1)
+    }
+
+    @Test
+    fun `should be able to query with OR condition`() {
+        val firstName = "ED"
+        val lastName = "CHASE"
+
+        val actors = actorRepository.findByFirstNameOrLastName(firstName, lastName)
+
+        assertThat(actors).hasSizeGreaterThanOrEqualTo(1)
+    }
+
+    @Test
+    fun `should be able to query with IN condition`() {
+        val actors = actorRepository.findByIdIn(listOf(1, 2, 3))
+
+        assertThat(actors).hasSize(3)
+    }
+
+    @Test
+    fun `should be able to query with many conditions`() {
+        val searchOption1 = ActorFilmographySearchOption(
+            actorName = "LOLLOBRIGIDA"
+        )
+
+        val filmography1 = actorRepository.findActorFilmography(searchOption1)
+
+        assertThat(filmography1).hasSize(1)
+        assertThat(filmography1.first().films).hasSizeGreaterThanOrEqualTo(1)
+
+        val searchOption2 = ActorFilmographySearchOption(
+            actorName = "LOLLOBRIGIDA",
+            filmTitle = "COMMANDMENTS EXPRESS"
+        )
+
+        val filmography2 = actorRepository.findActorFilmography(searchOption2)
+
+        assertThat(filmography2).hasSize(1)
+        assertThat(filmography2.first().films).hasSize(1)
     }
 }

@@ -1,4 +1,4 @@
-package org.example.jooqdemo.dto
+package org.example.jooqdemo.film.dto
 
 import org.jooq.generated.tables.pojos.JActor
 import org.jooq.generated.tables.pojos.JFilm
