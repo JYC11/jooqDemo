@@ -6,6 +6,7 @@ import org.example.jooqdemo.actor.dto.ActorFilmographySearchOption
 import org.example.jooqdemo.film.FilmRepository
 import org.jooq.DSLContext
 import org.jooq.generated.tables.JActor.Companion.ACTOR
+import org.jooq.generated.tables.pojos.JFilm
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.test.context.SpringBootTest
@@ -114,4 +115,32 @@ class JooqDemoApplicationTests {
         assertThat(filmography2).hasSize(1)
         assertThat(filmography2.first().films).hasSize(1)
     }
+
+    @Test
+    fun `should be able to query with scalar subquery`() {
+        val filmTitle = "EGG"
+
+        val priceSummaryList = filmRepository.findFilmPriceSummaryByFilmTitle(filmTitle)
+
+        assertThat(priceSummaryList).isNotEmpty()
+    }
+
+    @Test
+    fun `should be able to query with inline view`() {
+        val filmTitle = "EGG"
+
+        val rentalSummaryList = filmRepository.findFilmRentalSummaryByFilmTitle(filmTitle)
+
+        assertThat(rentalSummaryList).isNotEmpty()
+    }
+
+    @Test
+    fun `should be able to conditionally subquery`() {
+        val filmTitle = "EGG"
+
+        val films: List<JFilm> = filmRepository.findRentedFilmByTitle(filmTitle)
+
+        assertThat(films).isNotEmpty()
+    }
 }
+

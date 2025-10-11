@@ -1,18 +1,33 @@
 package org.example.jooqdemo.film
 
+import java.math.BigDecimal
 import org.example.jooqdemo.film.dto.FilmActorPage
+import org.example.jooqdemo.film.dto.FilmPriceSummary
+import org.example.jooqdemo.film.dto.FilmRentalSummary
 import org.example.jooqdemo.film.dto.FilmWithActor
 import org.example.jooqdemo.film.dto.PagedResponse
 import org.example.jooqdemo.film.dto.SimpleFilmInfo
 import org.jooq.Configuration
 import org.jooq.DSLContext
+import org.jooq.DatePart
 import org.jooq.generated.tables.daos.JFilmDao
 import org.jooq.generated.tables.pojos.JFilm
 import org.jooq.generated.tables.references.ACTOR
 import org.jooq.generated.tables.references.FILM
 import org.jooq.generated.tables.references.FILM_ACTOR
+import org.jooq.generated.tables.references.INVENTORY
+import org.jooq.generated.tables.references.RENTAL
+import org.jooq.impl.DSL.avg
 import org.jooq.impl.DSL.concat
+import org.jooq.impl.DSL.field
 import org.jooq.impl.DSL.inline
+import org.jooq.impl.DSL.localDateTimeDiff
+import org.jooq.impl.DSL.name
+import org.jooq.impl.DSL.select
+import org.jooq.impl.DSL.selectCount
+import org.jooq.impl.DSL.selectOne
+import org.jooq.impl.DSL.`when`
+import org.jooq.kotlin.`as`
 import org.springframework.stereotype.Repository
 
 @Repository
@@ -70,5 +85,61 @@ class FilmRepository(
             .limit(pageSize)
             .fetchInto(FilmActorPage::class.java)
         return PagedResponse(content, page, pageSize)
+    }
+
+    fun findFilmPriceSummaryByFilmTitle(filmTitle: String): List<FilmPriceSummary> {
+        return dslContext.select(
+            FILM.FILM_ID,
+            FILM.TITLE,
+            FILM.RENTAL_RATE,
+            `when`(FILM.RENTAL_RATE.le(BigDecimal.valueOf(1.0)), "Cheap")
+                .`when`(FILM.RENTAL_RATE.le(BigDecimal.valueOf(3.0)), "Moderate")
+                .otherwise("Expensive").`as`("price_category"),
+            selectCount().from(INVENTORY).where(
+                INVENTORY.FILM_ID.eq(FILM.FILM_ID)
+            ).`as`("total_inventory")
+        ).from(FILM)
+            .where(FILM.TITLE.containsIgnoreCase(filmTitle))
+            .fetchInto(FilmPriceSummary::class.java)
+    }
+
+    fun findFilmRentalSummaryByFilmTitle(filmTitle: String): List<FilmRentalSummary> {
+        val rentalDurationInfoSubquery = select(
+            INVENTORY.FILM_ID,
+            avg(
+                localDateTimeDiff(
+                    DatePart.DAY,
+                    RENTAL.RENTAL_DATE,
+                    RENTAL.RETURN_DATE,
+                )
+            ).`as`("average_rental_duration")
+        ).from(RENTAL)
+            .join(INVENTORY).on(RENTAL.INVENTORY_ID.eq(INVENTORY.INVENTORY_ID))
+            .where(RENTAL.RETURN_DATE.isNotNull())
+            .groupBy(INVENTORY.FILM_ID)
+            .asTable("rental_duration_info")
+        return dslContext.select(
+            FILM.FILM_ID,
+            FILM.TITLE,
+            rentalDurationInfoSubquery.field("average_rental_duration", BigDecimal::class.java)
+        ).from(FILM)
+            .join(rentalDurationInfoSubquery)
+            .on(FILM.FILM_ID.eq(rentalDurationInfoSubquery.field(INVENTORY.FILM_ID)))
+            .where(FILM.TITLE.containsIgnoreCase(filmTitle))
+            .orderBy(field(name("average_rental_duration")))
+            .fetchInto(FilmRentalSummary::class.java)
+    }
+
+    fun findRentedFilmByTitle(filmTitle: String): List<JFilm> {
+        return dslContext.selectFrom(FILM)
+            .whereExists(
+                selectOne()
+                    .from(INVENTORY)
+                    .join(RENTAL).on(RENTAL.INVENTORY_ID.eq(INVENTORY.INVENTORY_ID))
+                    .where(
+                        FILM.FILM_ID.eq(INVENTORY.FILM_ID)
+                    )
+            ).and(FILM.TITLE.containsIgnoreCase(filmTitle))
+            .fetchInto(JFilm::class.java)
     }
 }
