@@ -9,6 +9,8 @@ import org.example.jooqdemo.film.FilmRepository
 import org.jooq.DSLContext
 import org.jooq.generated.tables.pojos.JActor
 import org.jooq.generated.tables.references.ACTOR
+import org.jooq.impl.DSL.dual
+import org.jooq.impl.DSL.field
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
@@ -372,5 +374,13 @@ class JooqDemoApplicationTests {
         val deletedActor = actorRepository.findById(actorId)
         assertThat(deletedActor).isNull()
     }
+
+    // doesn't work??
+//    @Test
+//    fun `slow query test`() {
+//        dslContext.select(field("pg_sleep(4)"))
+//            .from(dual())
+//            .execute()
+//    }
 }
 

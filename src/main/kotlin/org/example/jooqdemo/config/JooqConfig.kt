@@ -3,6 +3,7 @@ package org.example.jooqdemo.config
 import javax.sql.DataSource
 import org.jooq.DSLContext
 import org.jooq.SQLDialect
+import org.jooq.conf.ExecuteWithoutWhere
 import org.jooq.impl.DefaultDSLContext
 import org.springframework.boot.autoconfigure.jooq.DefaultConfigurationCustomizer
 import org.springframework.context.annotation.Bean
@@ -18,7 +19,11 @@ class JooqConfig {
     @Bean
     fun jooqDefaultConfigurationCustomizer(): DefaultConfigurationCustomizer {
         return DefaultConfigurationCustomizer { configuration ->
-            configuration.settings().isRenderSchema = false
+            configuration.set(::PerformanceListener)
+            configuration.settings()
+                .withExecuteDeleteWithoutWhere(ExecuteWithoutWhere.THROW)
+                .withExecuteUpdateWithoutWhere(ExecuteWithoutWhere.THROW)
+                .withRenderSchema(false)
         }
     }
 }
