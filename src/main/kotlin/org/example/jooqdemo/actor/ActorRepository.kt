@@ -129,5 +129,9 @@ class ActorRepository(
         record.delete()
     }
 
+    fun findActorRecordById(id: Int): JActorRecord? {
+        return dslContext.fetchOne(ACTOR, ACTOR.ACTOR_ID.eq(id))
+    }
+
 
 }

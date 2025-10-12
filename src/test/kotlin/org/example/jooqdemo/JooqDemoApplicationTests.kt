@@ -9,7 +9,6 @@ import org.example.jooqdemo.film.FilmRepository
 import org.jooq.DSLContext
 import org.jooq.generated.tables.pojos.JActor
 import org.jooq.generated.tables.references.ACTOR
-import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
@@ -311,6 +310,66 @@ class JooqDemoApplicationTests {
 
         actorRepository.deleteByActiveRecord(pk)
         val deletedActor = actorRepository.findById(pk)
+        assertThat(deletedActor).isNull()
+    }
+
+    @Test
+    fun `should be able to query activeRecord`() {
+        val id = 1
+        val actorRecord = actorRepository.findActorRecordById(id)
+        assertThat(actorRecord).isNotNull()
+        assertThat(actorRecord).hasNoNullFieldsOrProperties()
+    }
+
+    @Test
+    fun `should be able to refresh active record`() {
+        val id = 1
+        val actorRecord = actorRepository.findActorRecordById(id)
+        assertThat(actorRecord).isNotNull()
+        actorRecord?.firstName = null
+        actorRecord?.refresh()
+        assertThat(actorRecord?.firstName).isNotNull()
+    }
+
+    @Test
+    @Transactional
+    fun `should be able to insert with active record directly`() {
+        val actorRecord = dslContext.newRecord(ACTOR)
+        actorRecord.firstName = "TEST"
+        actorRecord.lastName = "ACTOR"
+        actorRecord.insert()
+        actorRecord.refresh()
+        assertThat(actorRecord).hasNoNullFieldsOrProperties()
+    }
+
+    @Test
+    @Transactional
+    fun `should be able to update with active record directly`() {
+        val actorRecord = dslContext.newRecord(ACTOR)
+        actorRecord.firstName = "TEST"
+        actorRecord.lastName = "ACTOR"
+        actorRecord.insert()
+        actorRecord.refresh()
+
+        actorRecord.firstName = "NEW NAME"
+        actorRecord.update()
+        actorRecord.refresh()
+
+        assertThat(actorRecord.firstName).isEqualTo("NEW NAME")
+    }
+
+    @Test
+    @Transactional
+    fun `should be able to delete with active record directly`() {
+        val actorRecord = dslContext.newRecord(ACTOR)
+        actorRecord.firstName = "TEST"
+        actorRecord.lastName = "ACTOR"
+        actorRecord.insert()
+        actorRecord.refresh()
+        val actorId = actorRecord.actorId
+
+        actorRecord.delete()
+        val deletedActor = actorRepository.findById(actorId)
         assertThat(deletedActor).isNull()
     }
 }
