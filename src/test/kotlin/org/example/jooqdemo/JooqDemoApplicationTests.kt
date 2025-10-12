@@ -10,6 +10,7 @@ import org.jooq.DSLContext
 import org.jooq.generated.tables.pojos.JActor
 import org.jooq.generated.tables.references.ACTOR
 import org.junit.jupiter.api.AfterEach
+import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.test.context.SpringBootTest
@@ -27,10 +28,12 @@ class JooqDemoApplicationTests {
     @Autowired
     private lateinit var actorRepository: ActorRepository
 
-    @AfterEach
+    @BeforeEach
+    @Transactional
     fun setup() {
         dslContext.deleteFrom(ACTOR)
             .where(ACTOR.FIRST_NAME.eq("TEST"))
+            .execute()
     }
 
     @Test
