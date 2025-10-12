@@ -4,12 +4,16 @@ import java.time.LocalDateTime
 import org.assertj.core.api.Assertions.assertThat
 import org.example.jooqdemo.actor.ActorRepository
 import org.example.jooqdemo.actor.dto.ActorFilmographySearchOption
+import org.example.jooqdemo.actor.dto.ActorUpdateRequest
 import org.example.jooqdemo.film.FilmRepository
 import org.jooq.DSLContext
 import org.jooq.generated.tables.pojos.JActor
+import org.jooq.generated.tables.references.ACTOR
+import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.test.context.SpringBootTest
+import org.springframework.transaction.annotation.Transactional
 
 @SpringBootTest
 class JooqDemoApplicationTests {
@@ -22,6 +26,12 @@ class JooqDemoApplicationTests {
 
     @Autowired
     private lateinit var actorRepository: ActorRepository
+
+    @AfterEach
+    fun setup() {
+        dslContext.deleteFrom(ACTOR)
+            .where(ACTOR.FIRST_NAME.eq("TEST"))
+    }
 
     @Test
     fun `should be able to query film by id`() {
@@ -192,6 +202,113 @@ class JooqDemoApplicationTests {
             lastName = "TWO",
         )
         filmRepository.bulkInsert(listOf(actor1, actor2))
+    }
+
+    @Test
+    @Transactional
+    fun `should be able to update with dao`() {
+        val actor = JActor(
+            firstName = "TEST",
+            lastName = "ACTOR",
+            lastUpdate = LocalDateTime.now()
+        )
+        val insertedActor = actorRepository.saveByDao(actor)
+
+        insertedActor.firstName = "NEW NAME"
+        actorRepository.updateByDao(insertedActor)
+
+        val updatedActor = actorRepository.findById(insertedActor.actorId!!)
+        assertThat(updatedActor).isNotNull()
+        assertThat(updatedActor!!.firstName).isEqualTo("NEW NAME")
+    }
+
+    @Test
+    @Transactional
+    fun `should be able to update certain fields`() {
+        val actor = JActor(
+            firstName = "TEST",
+            lastName = "ACTOR",
+            lastUpdate = LocalDateTime.now()
+        )
+        val pk = filmRepository.saveAndReturnPk(actor)
+
+        val updateRequest = ActorUpdateRequest(
+            firstName = "NEW NAME",
+        )
+
+        actorRepository.updateWithDto(pk, updateRequest)
+
+        val updatedActor = actorRepository.findById(pk)
+        assertThat(updatedActor).isNotNull()
+        assertThat(updatedActor!!.firstName).isEqualTo("NEW NAME")
+    }
+
+    @Test
+    @Transactional
+    fun `should be able to update certain fields with active record`() {
+        val actor = JActor(
+            firstName = "TEST",
+            lastName = "ACTOR",
+            lastUpdate = LocalDateTime.now()
+        )
+        val pk = filmRepository.saveAndReturnPk(actor)
+
+        val updateRequest = ActorUpdateRequest(
+            firstName = "NEW NAME",
+        )
+
+        actorRepository.updateWithActiveRecord(pk, updateRequest)
+
+        val updatedActor = actorRepository.findById(pk)
+        assertThat(updatedActor).isNotNull()
+        assertThat(updatedActor!!.firstName).isEqualTo("NEW NAME")
+    }
+
+    @Test
+    @Transactional
+    fun `should be able to delete with dao`() {
+        val actor = JActor(
+            firstName = "TEST",
+            lastName = "ACTOR",
+            lastUpdate = LocalDateTime.now()
+        )
+        val pk = filmRepository.saveAndReturnPk(actor)
+
+        actorRepository.deleteByIdDao(pk)
+
+        val deletedActor = actorRepository.findById(pk)
+        assertThat(deletedActor).isNull()
+    }
+
+    @Test
+    @Transactional
+    fun `should be able to delete with query`() {
+        val actor = JActor(
+            firstName = "TEST",
+            lastName = "ACTOR",
+            lastUpdate = LocalDateTime.now()
+        )
+        val pk = filmRepository.saveAndReturnPk(actor)
+
+        actorRepository.deleteById(pk)
+
+        val deletedActor = actorRepository.findById(pk)
+        assertThat(deletedActor).isNull()
+    }
+
+    @Test
+    @Transactional
+    fun `should be able to delete with active record`() {
+        val actor = JActor(
+            firstName = "TEST",
+            lastName = "ACTOR",
+            lastUpdate = LocalDateTime.now()
+        )
+        val pk = filmRepository.saveAndReturnPk(actor)
+
+        actorRepository.deleteByActiveRecord(pk)
+        val deletedActor = actorRepository.findById(pk)
+        assertThat(deletedActor).isNull()
     }
 }
 

@@ -2,6 +2,7 @@ package org.example.jooqdemo.actor
 
 import org.example.jooqdemo.actor.dto.ActorFilmography
 import org.example.jooqdemo.actor.dto.ActorFilmographySearchOption
+import org.example.jooqdemo.actor.dto.ActorUpdateRequest
 import org.example.jooqdemo.utils.containsIfNotBlank
 import org.example.jooqdemo.utils.emptyIn
 import org.jooq.Configuration
@@ -13,6 +14,8 @@ import org.jooq.generated.tables.records.JActorRecord
 import org.jooq.generated.tables.references.ACTOR
 import org.jooq.generated.tables.references.FILM
 import org.jooq.generated.tables.references.FILM_ACTOR
+import org.jooq.impl.DSL.noField
+import org.jooq.impl.DSL.`val`
 import org.springframework.stereotype.Repository
 
 @Repository
@@ -70,6 +73,60 @@ class ActorRepository(
         val actorRecord = dslContext.newRecord(ACTOR, actor)
         actorRecord.insert()
         return actorRecord
+    }
+
+    fun updateByDao(insertedActor: JActor) {
+        dao.update(insertedActor)
+    }
+
+    fun findById(actorId: Int?): JActor? {
+        return dao.findById(actorId)
+    }
+
+    fun updateWithDto(pk: Int?, updateRequest: ActorUpdateRequest): Int {
+        val firstName = if(updateRequest.firstName.isNullOrBlank()) {
+            noField(ACTOR.FIRST_NAME)
+        } else {
+            `val`(updateRequest.firstName)
+        }
+        val lastName = if(updateRequest.lastName.isNullOrBlank()) {
+            noField(ACTOR.LAST_NAME)
+        } else {
+            `val`(updateRequest.lastName)
+        }
+        return dslContext.update(ACTOR)
+            .set(ACTOR.FIRST_NAME, firstName)
+            .set(ACTOR.LAST_NAME, lastName)
+            .where(ACTOR.ACTOR_ID.eq(pk))
+            .execute()
+    }
+
+    fun updateWithActiveRecord(pk: Int?, updateRequest: ActorUpdateRequest) {
+        val record = dslContext.newRecord(ACTOR)
+        if(!updateRequest.firstName.isNullOrBlank()) {
+            record.firstName = updateRequest.firstName
+        }
+        if(!updateRequest.lastName.isNullOrBlank()) {
+            record.lastName = updateRequest.lastName
+        }
+        record.actorId = pk
+        record.update()
+    }
+
+    fun deleteByIdDao(pk: Int?) {
+        dao.deleteById(pk)
+    }
+
+    fun deleteById(pk: Int?): Int {
+        return dslContext.delete(ACTOR)
+            .where(ACTOR.ACTOR_ID.eq(pk))
+            .execute()
+    }
+
+    fun deleteByActiveRecord(pk: Int?) {
+        val record = dslContext.newRecord(ACTOR)
+        record.actorId = pk
+        record.delete()
     }
 
 
