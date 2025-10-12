@@ -1,12 +1,12 @@
 package org.example.jooqdemo
 
+import java.time.LocalDateTime
 import org.assertj.core.api.Assertions.assertThat
 import org.example.jooqdemo.actor.ActorRepository
 import org.example.jooqdemo.actor.dto.ActorFilmographySearchOption
 import org.example.jooqdemo.film.FilmRepository
 import org.jooq.DSLContext
-import org.jooq.generated.tables.JActor.Companion.ACTOR
-import org.jooq.generated.tables.pojos.JFilm
+import org.jooq.generated.tables.pojos.JActor
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.test.context.SpringBootTest
@@ -22,13 +22,6 @@ class JooqDemoApplicationTests {
 
     @Autowired
     private lateinit var actorRepository: ActorRepository
-
-    @Test
-    fun `DSLContext should work`() {
-        dslContext.selectFrom(ACTOR)
-            .limit(10)
-            .fetch()
-    }
 
     @Test
     fun `should be able to query film by id`() {
@@ -138,9 +131,67 @@ class JooqDemoApplicationTests {
     fun `should be able to conditionally subquery`() {
         val filmTitle = "EGG"
 
-        val films: List<JFilm> = filmRepository.findRentedFilmByTitle(filmTitle)
+        val films = filmRepository.findRentedFilmByTitle(filmTitle)
 
         assertThat(films).isNotEmpty()
+    }
+
+    @Test
+    fun `should be able to insert with DAO`() {
+        val actor = JActor(
+            firstName = "TEST",
+            lastName = "ACTOR",
+            lastUpdate = LocalDateTime.now()
+        )
+        val insertedActor = actorRepository.saveByDao(actor)
+        assertThat(insertedActor.actorId).isNotNull()
+    }
+
+    @Test
+    fun `should be able to insert by using active record`() {
+        val actor = JActor(
+            firstName = "TEST",
+            lastName = "ACTOR",
+            lastUpdate = LocalDateTime.now()
+        )
+        val insertedActor = actorRepository.saveByActiveRecord(actor)
+        assertThat(insertedActor.actorId).isNotNull()
+        assertThat(actor.actorId).isNull()
+    }
+
+    @Test
+    fun `should be able to insert and return pk`() {
+        val actor = JActor(
+            firstName = "TEST",
+            lastName = "ACTOR",
+            lastUpdate = LocalDateTime.now()
+        )
+        val pk = filmRepository.saveAndReturnPk(actor)
+        assertThat(pk).isNotNull()
+    }
+
+    @Test
+    fun `should be able to insert and return row`() {
+        val actor = JActor(
+            firstName = "TEST",
+            lastName = "ACTOR",
+        )
+        val insertedActor = filmRepository.saveAndReturnRow(actor)
+        assertThat(insertedActor).isNotNull()
+        assertThat(insertedActor).hasNoNullFieldsOrProperties()
+    }
+
+    @Test
+    fun `should be able to bulk insert`() {
+        val actor1 = JActor(
+            firstName = "TEST",
+            lastName = "ONE",
+        )
+        val actor2 = JActor(
+            firstName = "TEST",
+            lastName = "TWO",
+        )
+        filmRepository.bulkInsert(listOf(actor1, actor2))
     }
 }
 

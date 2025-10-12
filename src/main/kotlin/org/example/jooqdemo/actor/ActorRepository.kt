@@ -9,6 +9,7 @@ import org.jooq.DSLContext
 import org.jooq.generated.tables.daos.JActorDao
 import org.jooq.generated.tables.pojos.JActor
 import org.jooq.generated.tables.pojos.JFilm
+import org.jooq.generated.tables.records.JActorRecord
 import org.jooq.generated.tables.references.ACTOR
 import org.jooq.generated.tables.references.FILM
 import org.jooq.generated.tables.references.FILM_ACTOR
@@ -58,6 +59,17 @@ class ActorRepository(
         return actorListMap.map { (actor, films) ->
             ActorFilmography(actor, films)
         }
+    }
+
+    fun saveByDao(actor: JActor): JActor {
+        dao.insert(actor)
+        return actor
+    }
+
+    fun saveByActiveRecord(actor: JActor): JActorRecord {
+        val actorRecord = dslContext.newRecord(ACTOR, actor)
+        actorRecord.insert()
+        return actorRecord
     }
 
 

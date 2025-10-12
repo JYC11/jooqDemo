@@ -12,6 +12,7 @@ import org.jooq.Configuration
 import org.jooq.DSLContext
 import org.jooq.DatePart
 import org.jooq.generated.tables.daos.JFilmDao
+import org.jooq.generated.tables.pojos.JActor
 import org.jooq.generated.tables.pojos.JFilm
 import org.jooq.generated.tables.references.ACTOR
 import org.jooq.generated.tables.references.FILM
@@ -24,6 +25,7 @@ import org.jooq.impl.DSL.field
 import org.jooq.impl.DSL.inline
 import org.jooq.impl.DSL.localDateTimeDiff
 import org.jooq.impl.DSL.name
+import org.jooq.impl.DSL.row
 import org.jooq.impl.DSL.select
 import org.jooq.impl.DSL.selectCount
 import org.jooq.impl.DSL.selectOne
@@ -143,5 +145,35 @@ class FilmRepository(
                     )
             ).and(FILM.TITLE.containsIgnoreCase(filmTitle))
             .fetchInto(JFilm::class.java)
+    }
+
+    fun saveAndReturnPk(actor: JActor): Int? {
+        return dslContext.insertInto(
+            ACTOR,
+            ACTOR.FIRST_NAME,
+            ACTOR.LAST_NAME,
+            ).values(
+                actor.firstName,
+                actor.lastName,
+            ).returningResult(ACTOR.ACTOR_ID)
+            .fetchOneInto(Int::class.java)
+    }
+
+    fun saveAndReturnRow(actor: JActor): JActor? {
+        return dslContext.insertInto(
+            ACTOR,
+            ACTOR.FIRST_NAME,
+            ACTOR.LAST_NAME,
+        ).values(
+            actor.firstName,
+            actor.lastName,
+        ).returningResult(ACTOR.fields().toList())
+            .fetchOneInto(JActor::class.java)
+    }
+
+    fun bulkInsert(actors: List<JActor>) {
+        dslContext.insertInto(ACTOR, ACTOR.FIRST_NAME, ACTOR.LAST_NAME)
+            .valuesOfRows(actors.map { row(it.firstName, it.lastName) })
+            .execute()
     }
 }
