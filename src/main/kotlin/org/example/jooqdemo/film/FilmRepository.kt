@@ -7,6 +7,7 @@ import org.example.jooqdemo.film.dto.FilmRentalSummary
 import org.example.jooqdemo.film.dto.FilmWithActor
 import org.example.jooqdemo.film.dto.PagedResponse
 import org.example.jooqdemo.film.dto.SimpleFilmInfo
+import org.example.jooqdemo.film.enums.PriceCategoryConverter
 import org.jooq.Configuration
 import org.jooq.DSLContext
 import org.jooq.DatePart
@@ -92,9 +93,10 @@ class FilmRepository(
             FILM.FILM_ID,
             FILM.TITLE,
             FILM.RENTAL_RATE,
-            `when`(FILM.RENTAL_RATE.le(BigDecimal.valueOf(1.0)), "Cheap")
-                .`when`(FILM.RENTAL_RATE.le(BigDecimal.valueOf(3.0)), "Moderate")
-                .otherwise("Expensive").`as`("price_category"),
+            `when`(FILM.RENTAL_RATE.le(BigDecimal.valueOf(1.0)), "CHEAP")
+                .`when`(FILM.RENTAL_RATE.le(BigDecimal.valueOf(3.0)), "NORMAL")
+                .otherwise("EXPENSIVE")
+                .`as`("price_category").convert(PriceCategoryConverter()),
             selectCount().from(INVENTORY).where(
                 INVENTORY.FILM_ID.eq(FILM.FILM_ID)
             ).`as`("total_inventory")
